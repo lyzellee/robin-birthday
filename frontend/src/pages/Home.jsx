@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import API from "../services/api";
 import "./Home.css";
 
+const MAX_MESSAGE_LENGTH = 10000;
+
 /* Bunting flags hang along a sagging string.
    The SVG string is "M0,0 Q50,28 100,0" in a 100x14 box, so the curve's
    height at horizontal position x (0..1) is 56 * x * (1 - x) px. */
@@ -325,13 +327,14 @@ function Home() {
                   placeholder="Write something special for Robin..."
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  maxLength={1000}
+                  maxLength={MAX_MESSAGE_LENGTH}
                   rows={5}
                   required
                   disabled={loading}
                 />
                 <p className="character-count">
-                  {message.length}/1000 characters
+                  {message.length.toLocaleString()}/
+                  {MAX_MESSAGE_LENGTH.toLocaleString()} characters
                 </p>
               </div>
 

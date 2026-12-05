@@ -1,0 +1,266 @@
+/* ========================================
+   PAGE
+======================================== */
+
+.robin-login-page {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  padding: clamp(14px, 4vw, 28px);
+  background: #e9e0d5;
+  font-family: "DM Sans", sans-serif;
+  color: #49352d;
+}
+
+.robin-login-page *,
+.robin-login-page *::before,
+.robin-login-page *::after {
+  box-sizing: border-box;
+}
+
+/* margin: auto centers the card, and lets the page scroll
+   (instead of cutting off the top) on very short screens */
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: clamp(32px, 6vw, 45px) clamp(22px, 6vw, 38px);
+  background: #faf5ec;
+  text-align: center;
+  box-shadow: 0 15px 45px rgba(65, 43, 32, 0.1);
+}
+
+/* ========================================
+   HEADER
+======================================== */
+
+.login-heart {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #a34f43;
+  color: #fff4e8;
+  font-size: 30px;
+}
+
+.login-eyebrow {
+  margin: 0 0 14px;
+  padding-left: 3px; /* balances the trailing letter-spacing */
+  color: #927768;
+  font-size: 10px;
+  letter-spacing: 3px;
+}
+
+.login-card h1 {
+  margin: 0;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(30px, 8vw, 42px);
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.login-description {
+  margin: 14px 0 28px;
+  color: #927768;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* ========================================
+   FORM
+======================================== */
+
+.login-card form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  text-align: left;
+}
+
+.login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-field label {
+  color: #634638;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.login-field input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #dfd2c3;
+  border-radius: 2px;
+  outline: none;
+  background: #fffdf9;
+  color: #49352d;
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-field input::placeholder {
+  color: #b5a397;
+}
+
+.login-field input:focus {
+  border-color: #a47b63;
+  box-shadow: 0 0 0 3px rgba(164, 123, 99, 0.15);
+}
+
+/* ----------------------------------------
+   Browser autofill: replace the default
+   blue with a soft light brown
+---------------------------------------- */
+
+.login-field input:-webkit-autofill,
+.login-field input:-webkit-autofill:hover,
+.login-field input:-webkit-autofill:focus,
+.login-field input:-webkit-autofill:active {
+  -webkit-text-fill-color: #49352d;
+  caret-color: #49352d;
+  -webkit-box-shadow: 0 0 0 1000px #f1e6d8 inset;
+  box-shadow: 0 0 0 1000px #f1e6d8 inset;
+  border-color: #cdb7a4;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+.login-field input:-webkit-autofill:focus {
+  border-color: #a47b63;
+}
+
+/* Firefox and standards-based browsers */
+.login-field input:autofill {
+  background-color: #f1e6d8;
+  color: #49352d;
+}
+
+/* ----------------------------------------
+   Button
+---------------------------------------- */
+
+.login-card form button {
+  width: 100%;
+  margin-top: 5px;
+  padding: 15px;
+  border: none;
+  background: #765342;
+  color: #fff8ef;
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.login-card form button:hover:not(:disabled) {
+  background: #573d32;
+}
+
+.login-card form button:focus-visible,
+.back-to-home:focus-visible {
+  outline: 2px solid #a47b63;
+  outline-offset: 3px;
+}
+
+.login-card form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-error {
+  margin: 0;
+  color: #a34f43;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.back-to-home {
+  display: inline-block;
+  margin-top: 26px;
+  padding: 4px;
+  color: #927768;
+  font-family: "Playfair Display", serif;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.back-to-home:hover {
+  color: #49352d;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 480px) {
+  .login-heart {
+    width: 52px;
+    height: 52px;
+    margin-bottom: 20px;
+    font-size: 26px;
+  }
+
+  .login-description {
+    margin-bottom: 24px;
+  }
+
+  /* 16px stops iOS Safari from zooming in when a field is focused */
+  .login-field input {
+    padding: 14px 13px;
+    font-size: 16px;
+  }
+
+  .login-card form button {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 340px) {
+  .login-eyebrow {
+    font-size: 9px;
+    letter-spacing: 2px;
+  }
+}
+
+/* Short screens, e.g. phones in landscape */
+@media (max-height: 640px) {
+  .login-heart {
+    width: 44px;
+    height: 44px;
+    margin-bottom: 14px;
+    font-size: 22px;
+  }
+
+  .login-eyebrow {
+    margin-bottom: 8px;
+  }
+
+  .login-description {
+    margin: 10px 0 18px;
+  }
+
+  .login-card form {
+    gap: 14px;
+  }
+
+  .back-to-home {
+    margin-top: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-field input,
+  .login-card form button {
+    transition: none;
+  }
+}

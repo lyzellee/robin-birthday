@@ -1,0 +1,711 @@
+/* ========================================
+   GLOBAL PAGE
+======================================== */
+
+/* Paint the whole browser window, so no white shows below or beside the page */
+html,
+body {
+  margin: 0;
+  background: #e9e0d5;
+}
+
+.birthday-page {
+  /* min-height (not height): fills the screen, but grows instead of
+     clipping content if a device is really small */
+  min-height: 100vh;
+  min-height: 100dvh;
+  width: 100%;
+  box-sizing: border-box;
+  background: #e9e0d5;
+  color: #49352d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 4vh, 48px) 20px;
+  position: relative;
+  overflow-x: hidden;
+  font-family: "DM Sans", sans-serif;
+}
+
+.birthday-content {
+  width: 100%;
+  max-width: 850px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+  z-index: 2;
+  /* everything inside is centered on one axis */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ========================================
+   HERO HEADING
+======================================== */
+
+.hero-heading {
+  width: 100%;
+  animation: fadeIn 0.8s ease;
+}
+
+.eyebrow {
+  color: #927768;
+  font-size: 11px;
+  letter-spacing: 4px;
+  font-weight: 500;
+  margin: 0 0 clamp(10px, 2.4vh, 22px);
+  /* letter-spacing adds trailing space; this keeps the text optically centered */
+  padding-left: 4px;
+}
+
+.birthday-content h1 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(30px, min(5.5vw, 7.5vh), 62px);
+  font-weight: 500;
+  line-height: 1.15;
+  color: #49352d;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.subtitle {
+  color: #8c7568;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: clamp(8px, 2vh, 18px) auto 0;
+  max-width: 500px;
+}
+
+/* ========================================
+   ENVELOPE (closed / opened state)
+======================================== */
+
+.envelope-scene {
+  width: min(340px, 86vw, 38vh);
+  margin: clamp(18px, 6vh, 70px) auto clamp(18px, 4.5vh, 44px);
+  position: relative;
+  perspective: 1000px;
+}
+
+.envelope {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 34 / 22;
+  margin: 0 auto;
+  background: #765342;
+  border-radius: 2px;
+  box-shadow: 0 22px 35px rgba(65, 43, 32, 0.2);
+}
+
+.envelope-back {
+  position: absolute;
+  inset: 0;
+  background: #765342;
+  z-index: 0;
+}
+
+.envelope-front {
+  position: absolute;
+  inset: 0;
+  background: #805b48;
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.envelope-flap {
+  position: absolute;
+  inset: 0;
+  background: #98725c;
+  clip-path: polygon(0 0, 100% 0, 50% 58%);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition:
+    transform 0.7s ease 0.2s,
+    opacity 0.4s ease 0.6s;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.envelope-scene.opened .envelope-flap {
+  transform: rotateX(180deg);
+  opacity: 0;
+}
+
+.wax-seal {
+  position: absolute;
+  z-index: 5;
+  width: 55px;
+  height: 55px;
+  background: #a34f43;
+  color: #f8e9dc;
+  border-radius: 50%;
+  font-size: 26px;
+  display: grid;
+  place-items: center;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.envelope-open-trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 7;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+
+.envelope-open-trigger:disabled,
+.open-envelope-button:disabled {
+  cursor: default;
+}
+
+.open-envelope-button:disabled {
+  opacity: 0.45;
+  transition: opacity 0.4s ease;
+}
+
+.envelope-open-trigger:focus-visible,
+.open-envelope-button:focus-visible {
+  outline: 2px solid #a47b63;
+  outline-offset: 4px;
+}
+
+/* ========================================
+   OPEN ANIMATION
+   1. envelope hops   2. seal pops away   3. flap opens
+   4. paper slides out   5. hearts float up   6. modal appears
+======================================== */
+
+/* Paper that slides out of the envelope */
+.envelope-paper {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 8%;
+  height: 84%;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0 14px,
+      rgba(146, 119, 104, 0.18) 14px 15px
+    ),
+    #faf5ec;
+  background-clip: padding-box;
+  border-radius: 2px;
+  box-shadow: 0 -4px 14px rgba(65, 43, 32, 0.12);
+  z-index: 2;
+  transform: translateY(0);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s;
+  pointer-events: none;
+}
+
+.envelope-scene.opened .envelope-paper {
+  transform: translateY(-42%);
+}
+
+/* Envelope hop */
+.envelope-scene.opened .envelope {
+  animation: envelopeHop 0.55s ease;
+}
+
+/* Seal pops, then disappears */
+.envelope-scene.opened .wax-seal {
+  animation: sealPop 0.45s ease forwards;
+}
+
+/* Floating hearts */
+.heart-burst {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 20%;
+  height: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+.heart-burst span {
+  position: absolute;
+  bottom: 0;
+  color: #a34f43;
+  font-size: 18px;
+  opacity: 0;
+  animation: heartFloat 1.5s ease-out forwards;
+}
+
+.heart-burst span:nth-child(1) { left: 18%; animation-delay: 0.45s; }
+.heart-burst span:nth-child(2) { left: 38%; animation-delay: 0.6s;  font-size: 24px; }
+.heart-burst span:nth-child(3) { left: 55%; animation-delay: 0.5s;  color: #a98a77; font-size: 16px; }
+.heart-burst span:nth-child(4) { left: 72%; animation-delay: 0.7s;  font-size: 20px; }
+.heart-burst span:nth-child(5) { left: 86%; animation-delay: 0.55s; color: #a98a77; font-size: 18px; }
+
+@keyframes envelopeHop {
+  0%   { transform: translateY(0); }
+  35%  { transform: translateY(-10px); }
+  70%  { transform: translateY(2px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes sealPop {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  40%  { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+}
+
+@keyframes heartFloat {
+  0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-110px) scale(1.1) rotate(12deg); }
+}
+
+/* ========================================
+   OPEN BUTTON + INSTRUCTION (centered stack)
+======================================== */
+
+.action-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 3vh, 28px);
+  width: 100%;
+}
+
+.open-envelope-button {
+  border: 1px solid #a98a77;
+  color: #765342;
+  background: transparent;
+  padding: 12px 24px 12px 26px;
+  font-family: inherit;
+  font-size: 10px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.open-envelope-button:hover {
+  background: rgba(118, 83, 66, 0.08);
+}
+
+.instruction {
+  font-size: 10px;
+  letter-spacing: 3px;
+  line-height: 1.7;
+  color: #927768;
+  margin: 0;
+  padding-left: 3px;
+  text-wrap: balance;
+}
+
+.footer-text {
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  color: #927768;
+  font-size: 14px;
+  margin: clamp(14px, 4vh, 55px) 0 0;
+}
+
+/* ========================================
+   LETTER MODAL
+======================================== */
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  box-sizing: border-box;
+  background: rgba(54, 36, 28, 0.55);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  overflow-y: auto;
+  animation: backdropIn 0.3s ease;
+}
+
+.letter-modal {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  max-height: calc(100svh - 40px);
+  overflow-y: auto;
+  box-sizing: border-box;
+  margin: auto;
+  padding: 44px 40px 32px;
+  background: #faf5ec;
+  border-radius: 4px;
+  box-shadow: 0 30px 70px rgba(40, 24, 17, 0.35);
+  text-align: left;
+  animation: letterUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  background: transparent;
+  color: #927768;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.modal-close:hover {
+  background: rgba(118, 83, 66, 0.1);
+  color: #49352d;
+}
+
+.letter-heading {
+  font-family: "Playfair Display", serif;
+  font-size: 28px;
+  font-weight: 500;
+  color: #634638;
+  text-align: center;
+  margin: 0 0 14px;
+}
+
+.letter-intro {
+  color: #927768;
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+  margin: 0 0 28px;
+}
+
+.letter-footer {
+  font-family: "Playfair Display", serif;
+  font-size: 13px;
+  font-style: italic;
+  color: #927768;
+  text-align: center;
+  margin: 24px 0 0;
+}
+
+/* ========================================
+   FORM
+======================================== */
+
+.letter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.letter-modal label {
+  color: #634638;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.letter-modal input,
+.letter-modal textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #dfd2c3;
+  background: #fffdf9;
+  border-radius: 3px;
+  color: #49352d;
+  outline: none;
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  resize: vertical;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.letter-modal textarea {
+  min-height: 120px;
+  line-height: 1.6;
+}
+
+.letter-modal input:focus,
+.letter-modal textarea:focus {
+  border-color: #a47b63;
+  box-shadow: 0 0 0 3px rgba(164, 123, 99, 0.15);
+}
+
+.letter-modal input::placeholder,
+.letter-modal textarea::placeholder {
+  color: #b5a397;
+}
+
+.letter-modal input:disabled,
+.letter-modal textarea:disabled {
+  opacity: 0.7;
+}
+
+.character-count {
+  text-align: right;
+  font-size: 10px;
+  color: #a18b7d;
+  margin: 0;
+}
+
+.form-error {
+  color: #a34f43;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.submit-button,
+.cancel-button,
+.another-message-button {
+  font-family: inherit;
+  font-size: 11px;
+  letter-spacing: 1px;
+  padding: 14px 18px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.submit-button,
+.another-message-button {
+  background: #765342;
+  color: #fff8ef;
+  border: 1px solid #765342;
+}
+
+.submit-button {
+  flex: 1;
+}
+
+.submit-button:hover,
+.another-message-button:hover {
+  background: #573d32;
+}
+
+.submit-button:disabled,
+.cancel-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cancel-button {
+  background: transparent;
+  color: #765342;
+  border: 1px solid #c9b5a5;
+}
+
+.cancel-button:hover:not(:disabled) {
+  background: rgba(118, 83, 66, 0.08);
+}
+
+/* ========================================
+   DECORATIVE ELEMENTS
+======================================== */
+
+.decoration {
+  position: absolute;
+  color: rgba(132, 98, 77, 0.35);
+  font-family: serif;
+  pointer-events: none;
+  user-select: none;
+}
+
+.decoration-one { top: 13%; left: 15%; font-size: 30px; }
+.decoration-two { top: 25%; right: 15%; font-size: 40px; }
+.decoration-three { bottom: 20%; left: 20%; font-size: 35px; }
+.decoration-four { bottom: 13%; right: 18%; font-size: 28px; }
+
+/* ========================================
+   ROBIN LOGIN LINK
+======================================== */
+
+.robin-login-link {
+  position: absolute;
+  right: 25px;
+  bottom: 20px;
+  color: #927768;
+  font-family: "Playfair Display", serif;
+  font-size: 13px;
+  text-decoration: none;
+  z-index: 8;
+}
+
+.robin-login-link:hover {
+  color: #49352d;
+}
+
+/* ========================================
+   THANK YOU SCREEN
+======================================== */
+
+.thank-you-screen {
+  max-width: 480px;
+  margin: 0 auto;
+  animation: fadeIn 0.7s ease;
+}
+
+.thank-you-icon {
+  width: 75px;
+  height: 75px;
+  border-radius: 50%;
+  background: #a34f43;
+  color: #fff4e8;
+  display: grid;
+  place-items: center;
+  font-size: 35px;
+  margin: 0 auto 30px;
+}
+
+.thank-you-description {
+  color: #8c7568;
+  font-size: 14px;
+  line-height: 1.8;
+  margin: 22px auto;
+}
+
+.thank-you-decoration {
+  color: #a98a77;
+  font-size: 35px;
+  margin: 20px;
+}
+
+.another-message-button {
+  width: 100%;
+  max-width: 260px;
+  margin-top: 10px;
+}
+
+/* ========================================
+   ANIMATIONS
+======================================== */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(15px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes letterUp {
+  from { opacity: 0; transform: translateY(60px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ========================================
+   TABLET
+======================================== */
+
+@media (max-width: 768px) {
+  .birthday-content h1 { font-size: clamp(38px, 7vw, 52px); }
+  .decoration-one { left: 6%; }
+  .decoration-two { right: 6%; }
+  .decoration-three { left: 8%; }
+  .decoration-four { right: 8%; }
+}
+
+/* ========================================
+   MOBILE
+======================================== */
+
+@media (max-width: 480px) {
+  .birthday-page {
+    padding: clamp(16px, 4vh, 40px) 15px 48px;
+  }
+
+  .eyebrow { font-size: 9px; letter-spacing: 3px; margin-bottom: 18px; }
+  .birthday-content h1 { font-size: clamp(28px, min(9vw, 6.5vh), 42px); line-height: 1.2; }
+  .subtitle { font-size: 12px; line-height: 1.7; padding: 0 8px; margin-top: 15px; }
+
+
+  .instruction { font-size: 9px; letter-spacing: 2px; padding: 0 12px; }
+  .footer-text { font-size: 12px; }
+
+  .modal-backdrop { padding: 12px; align-items: flex-end; }
+
+  .letter-modal {
+    padding: 38px 22px 26px;
+    max-height: calc(100svh - 24px);
+  }
+
+  .letter-heading { font-size: 23px; }
+  .letter-intro { font-size: 12px; line-height: 1.7; margin-bottom: 22px; }
+
+  /* 16px prevents iOS zoom on focus */
+  .letter-modal input,
+  .letter-modal textarea { font-size: 16px; }
+
+  .form-actions { flex-direction: column-reverse; }
+  .submit-button, .cancel-button { width: 100%; padding: 15px 10px; font-size: 10px; }
+
+  /* these overlapped the heading and footer on small screens */
+  .decoration-one { top: 3%; left: 5%; font-size: 20px; }
+  .decoration-two,
+  .decoration-three { display: none; }
+  .decoration-four { bottom: 9%; right: 6%; font-size: 20px; }
+
+  .robin-login-link { right: 15px; bottom: 12px; font-size: 11px; }
+  .thank-you-description { font-size: 13px; padding: 0 12px; }
+}
+
+/* ========================================
+   EXTRA SMALL PHONES
+======================================== */
+
+@media (max-width: 360px) {
+  .birthday-page { padding-left: 10px; padding-right: 10px; }
+  .birthday-content h1 { font-size: clamp(24px, 8.6vw, 28px); }
+  .eyebrow { letter-spacing: 2px; }
+  .instruction { letter-spacing: 1.5px; padding: 0 4px; }
+  .decoration { display: none; }
+  .letter-modal { padding: 34px 16px 22px; }
+  .letter-heading { font-size: 20px; }
+}
+
+/* ========================================
+   SHORT SCREENS (keep everything in one view)
+======================================== */
+
+@media (max-height: 620px) {
+  .subtitle { display: none; }
+  .footer-text { display: none; }
+  .decoration { display: none; }
+}
+
+/* ========================================
+   REDUCED MOTION
+======================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

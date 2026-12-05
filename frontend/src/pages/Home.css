@@ -41,6 +41,54 @@ body {
 }
 
 /* ========================================
+   BUNTING GARLAND
+======================================== */
+
+.bunting {
+  --flag-w: 22px;
+  --flag-h: 28px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(14px + var(--flag-h));
+  z-index: 1;
+  pointer-events: none;
+  animation: buntingDrop 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.bunting-string {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 14px;
+  overflow: visible;
+}
+
+.bunting-string path {
+  fill: none;
+  stroke: #927768;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.bunting-flag {
+  position: absolute;
+  width: var(--flag-w);
+  height: var(--flag-h);
+  background: #a34f43;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform: translateX(-50%);
+  transform-origin: 50% 0;
+  animation: flagSway 3.4s ease-in-out infinite;
+}
+
+.bunting-flag:nth-of-type(4n + 2) { background: #c9a58b; }
+.bunting-flag:nth-of-type(4n + 3) { background: #765342; }
+.bunting-flag:nth-of-type(4n + 4) { background: #d9b99e; }
+
+/* ========================================
    HERO HEADING
 ======================================== */
 
@@ -86,6 +134,20 @@ body {
   margin: clamp(18px, 6vh, 70px) auto clamp(18px, 4.5vh, 44px);
   position: relative;
   perspective: 1000px;
+  transition: transform 0.25s ease;
+  animation: fadeIn 0.8s ease 0.3s backwards;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Lift on hover (mouse) and press on tap (touch) */
+@media (hover: hover) {
+  .envelope-scene:not(.opened):hover {
+    transform: translateY(-4px);
+  }
+}
+
+.envelope-scene:not(.opened):active {
+  transform: scale(0.97);
 }
 
 .envelope {
@@ -96,6 +158,11 @@ body {
   background: #765342;
   border-radius: 2px;
   box-shadow: 0 22px 35px rgba(65, 43, 32, 0.2);
+}
+
+/* Gentle float invites a tap, until the envelope is opened */
+.envelope-scene:not(.opened) .envelope {
+  animation: envelopeFloat 3.6s ease-in-out 1.2s infinite;
 }
 
 .envelope-back {
@@ -133,6 +200,69 @@ body {
   opacity: 0;
 }
 
+/* ---- Stationery details on the envelope front ---- */
+
+.envelope-address {
+  position: absolute;
+  z-index: 5;
+  left: 9%;
+  bottom: 12%;
+  padding: 0 6px 2px 0;
+  font-family: "Playfair Display", serif;
+  font-style: italic;
+  font-size: clamp(13px, 4.4vw, 18px);
+  color: rgba(250, 245, 236, 0.85);
+  border-bottom: 1px solid rgba(250, 245, 236, 0.45);
+  pointer-events: none;
+}
+
+.postage-stamp {
+  position: absolute;
+  z-index: 5;
+  right: 7%;
+  bottom: 11%;
+  width: 13%;
+  aspect-ratio: 4 / 5;
+  box-sizing: border-box;
+  border: 4px dotted #faf5ec;
+  background: #a34f43;
+  color: #faf5ec;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  line-height: 1;
+  transform: rotate(4deg);
+  pointer-events: none;
+}
+
+.postmark {
+  position: absolute;
+  z-index: 5;
+  right: 15%;
+  bottom: 17%;
+  width: 14%;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(250, 245, 236, 0.55);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* cancellation lines running across the stamp */
+.postmark::after {
+  content: "";
+  position: absolute;
+  left: 55%;
+  top: 25%;
+  width: 90%;
+  height: 50%;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(250, 245, 236, 0.5) 0 1.5px,
+    transparent 1.5px 5px
+  );
+}
+
 .wax-seal {
   position: absolute;
   z-index: 5;
@@ -152,6 +282,11 @@ body {
   pointer-events: none;
 }
 
+/* Seal heartbeat, until the envelope is opened */
+.envelope-scene:not(.opened) .wax-seal {
+  animation: sealPulse 2.4s ease-in-out 1.2s infinite;
+}
+
 .envelope-open-trigger {
   position: absolute;
   inset: 0;
@@ -162,22 +297,16 @@ body {
   background: transparent;
   cursor: pointer;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.envelope-open-trigger:disabled,
-.open-envelope-button:disabled {
+.envelope-open-trigger:disabled {
   cursor: default;
 }
 
-.open-envelope-button:disabled {
-  opacity: 0.45;
-  transition: opacity 0.4s ease;
-}
-
-.envelope-open-trigger:focus-visible,
-.open-envelope-button:focus-visible {
+.envelope-open-trigger:focus-visible {
   outline: 2px solid #a47b63;
-  outline-offset: 4px;
+  outline-offset: 6px;
 }
 
 /* ========================================
@@ -249,51 +378,16 @@ body {
 .heart-burst span:nth-child(4) { left: 72%; animation-delay: 0.7s;  font-size: 20px; }
 .heart-burst span:nth-child(5) { left: 86%; animation-delay: 0.55s; color: #a98a77; font-size: 18px; }
 
-@keyframes envelopeHop {
-  0%   { transform: translateY(0); }
-  35%  { transform: translateY(-10px); }
-  70%  { transform: translateY(2px); }
-  100% { transform: translateY(0); }
-}
-
-@keyframes sealPop {
-  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  40%  { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
-}
-
-@keyframes heartFloat {
-  0%   { opacity: 0; transform: translateY(0) scale(0.6); }
-  20%  { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-110px) scale(1.1) rotate(12deg); }
-}
-
 /* ========================================
-   OPEN BUTTON + INSTRUCTION (centered stack)
+   INSTRUCTION + FOOTER TEXT
 ======================================== */
 
 .action-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(12px, 3vh, 28px);
   width: 100%;
-}
-
-.open-envelope-button {
-  border: 1px solid #a98a77;
-  color: #765342;
-  background: transparent;
-  padding: 12px 24px 12px 26px;
-  font-family: inherit;
-  font-size: 10px;
-  letter-spacing: 2px;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.open-envelope-button:hover {
-  background: rgba(118, 83, 66, 0.08);
+  animation: fadeIn 0.8s ease 0.55s backwards;
 }
 
 .instruction {
@@ -346,6 +440,9 @@ body {
   background: #faf5ec;
   border-radius: 4px;
   box-shadow: 0 30px 70px rgba(40, 24, 17, 0.35);
+  /* stitched inner border, like a card */
+  outline: 1px dashed rgba(146, 119, 104, 0.4);
+  outline-offset: -10px;
   text-align: left;
   animation: letterUp 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -377,7 +474,26 @@ body {
   font-weight: 500;
   color: #634638;
   text-align: center;
-  margin: 0 0 14px;
+  margin: 0 0 12px;
+}
+
+/* ornament divider under the heading */
+.letter-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 180px;
+  margin: 0 auto 16px;
+  color: #a98a77;
+  font-size: 12px;
+}
+
+.letter-divider::before,
+.letter-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(146, 119, 104, 0.4);
 }
 
 .letter-intro {
@@ -531,10 +647,10 @@ body {
   user-select: none;
 }
 
-.decoration-one { top: 13%; left: 15%; font-size: 30px; }
-.decoration-two { top: 25%; right: 15%; font-size: 40px; }
-.decoration-three { bottom: 20%; left: 20%; font-size: 35px; }
-.decoration-four { bottom: 13%; right: 18%; font-size: 28px; }
+.decoration-one { top: 13%; left: 15%; font-size: 30px; animation: twinkle 3.2s ease-in-out infinite; }
+.decoration-two { top: 25%; right: 15%; font-size: 40px; animation: driftFloat 5s ease-in-out infinite; }
+.decoration-three { bottom: 20%; left: 20%; font-size: 35px; animation: twinkle 4s ease-in-out 0.8s infinite; }
+.decoration-four { bottom: 13%; right: 18%; font-size: 28px; animation: driftFloat 4.4s ease-in-out 0.4s infinite; }
 
 /* ========================================
    ROBIN LOGIN LINK
@@ -566,6 +682,7 @@ body {
 }
 
 .thank-you-icon {
+  position: relative;
   width: 75px;
   height: 75px;
   border-radius: 50%;
@@ -575,6 +692,17 @@ body {
   place-items: center;
   font-size: 35px;
   margin: 0 auto 30px;
+}
+
+/* ripple ring around the heart */
+.thank-you-icon::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(163, 79, 67, 0.45);
+  opacity: 0;
+  animation: ringOut 1.6s ease-out 0.3s 2;
 }
 
 .thank-you-description {
@@ -596,6 +724,39 @@ body {
   margin-top: 10px;
 }
 
+/* Confetti shower (plays once) */
+.confetti {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.confetti span {
+  position: absolute;
+  top: -24px;
+  width: 8px;
+  height: 14px;
+  border-radius: 1px;
+  background: #a34f43;
+  opacity: 0;
+  animation: confettiFall 3.6s ease-in forwards;
+}
+
+.confetti span:nth-child(4n + 2) { background: #c9a58b; }
+.confetti span:nth-child(4n + 3) { background: #765342; }
+.confetti span:nth-child(4n + 4) { background: #d9b99e; }
+
+.confetti span.confetti-heart {
+  width: auto;
+  height: auto;
+  background: none;
+  color: #a34f43;
+  font-size: 18px;
+  line-height: 1;
+}
+
 /* ========================================
    ANIMATIONS
 ======================================== */
@@ -613,6 +774,71 @@ body {
 @keyframes letterUp {
   from { opacity: 0; transform: translateY(60px) scale(0.97); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes sheetUp {
+  from { opacity: 0; transform: translateY(100%); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes envelopeHop {
+  0%   { transform: translateY(0); }
+  35%  { transform: translateY(-10px); }
+  70%  { transform: translateY(2px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes envelopeFloat {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-8px) rotate(-0.6deg); }
+}
+
+@keyframes sealPop {
+  0%   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  40%  { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+}
+
+@keyframes sealPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50%      { transform: translate(-50%, -50%) scale(1.12); }
+}
+
+@keyframes heartFloat {
+  0%   { opacity: 0; transform: translateY(0) scale(0.6); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-110px) scale(1.1) rotate(12deg); }
+}
+
+@keyframes buntingDrop {
+  from { transform: translateY(-100%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes flagSway {
+  0%, 100% { transform: translateX(-50%) rotate(-4deg); }
+  50%      { transform: translateX(-50%) rotate(4deg); }
+}
+
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%      { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes driftFloat {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-10px); }
+}
+
+@keyframes ringOut {
+  from { opacity: 0.9; transform: scale(0.9); }
+  to   { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes confettiFall {
+  0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+  10%  { opacity: 1; }
+  100% { opacity: 0; transform: translate3d(var(--drift, 0px), 105vh, 0) rotate(540deg); }
 }
 
 /* ========================================
@@ -636,19 +862,25 @@ body {
     padding: clamp(16px, 4vh, 40px) 15px 48px;
   }
 
+  .bunting { --flag-w: 16px; --flag-h: 21px; }
+
   .eyebrow { font-size: 9px; letter-spacing: 3px; margin-bottom: 18px; }
   .birthday-content h1 { font-size: clamp(28px, min(9vw, 6.5vh), 42px); line-height: 1.2; }
   .subtitle { font-size: 12px; line-height: 1.7; padding: 0 8px; margin-top: 15px; }
 
+  .wax-seal { width: 46px; height: 46px; font-size: 22px; }
+  .postage-stamp { border-width: 3px; font-size: 11px; }
 
   .instruction { font-size: 9px; letter-spacing: 2px; padding: 0 12px; }
   .footer-text { font-size: 12px; }
 
+  /* letter slides up from the bottom like a sheet */
   .modal-backdrop { padding: 12px; align-items: flex-end; }
 
   .letter-modal {
     padding: 38px 22px 26px;
     max-height: calc(100svh - 24px);
+    animation: sheetUp 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .letter-heading { font-size: 23px; }
@@ -662,7 +894,7 @@ body {
   .submit-button, .cancel-button { width: 100%; padding: 15px 10px; font-size: 10px; }
 
   /* these overlapped the heading and footer on small screens */
-  .decoration-one { top: 3%; left: 5%; font-size: 20px; }
+  .decoration-one { top: 10%; left: 5%; font-size: 20px; }
   .decoration-two,
   .decoration-three { display: none; }
   .decoration-four { bottom: 9%; right: 6%; font-size: 20px; }
@@ -693,6 +925,7 @@ body {
   .subtitle { display: none; }
   .footer-text { display: none; }
   .decoration { display: none; }
+  .bunting { display: none; }
 }
 
 /* ========================================

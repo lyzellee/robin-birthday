@@ -3,6 +3,22 @@ import { Link } from "react-router-dom";
 import API from "../services/api";
 import "./Home.css";
 
+/* Bunting flags hang along a sagging string.
+   The SVG string is "M0,0 Q50,28 100,0" in a 100x14 box, so the curve's
+   height at horizontal position x (0..1) is 56 * x * (1 - x) px. */
+const FLAGS = Array.from({ length: 11 }, (_, i) => {
+  const x = 0.04 + i * 0.092;
+  return { x: x * 100, y: 56 * x * (1 - x), delay: (i % 4) * 0.35 };
+});
+
+/* Confetti for the thank-you screen (fixed values, so no re-randomizing) */
+const CONFETTI = Array.from({ length: 18 }, (_, i) => ({
+  left: (i * 53) % 100,
+  delay: (i % 6) * 0.18,
+  drift: (i % 2 ? 1 : -1) * (20 + (i % 5) * 8),
+  heart: i % 4 === 0,
+}));
+
 function Home() {
   const [isOpen, setIsOpen] = useState(false); // envelope animation
   const [showModal, setShowModal] = useState(false); // letter modal
@@ -99,6 +115,28 @@ function Home() {
 
   return (
     <main className="birthday-page">
+      {/* Bunting garland across the top */}
+      <div className="bunting" aria-hidden="true">
+        <svg
+          className="bunting-string"
+          viewBox="0 0 100 14"
+          preserveAspectRatio="none"
+        >
+          <path d="M0,0 Q50,28 100,0" />
+        </svg>
+        {FLAGS.map((flag, i) => (
+          <span
+            key={i}
+            className="bunting-flag"
+            style={{
+              left: `${flag.x}%`,
+              top: `${flag.y}px`,
+              animationDelay: `${flag.delay}s`,
+            }}
+          />
+        ))}
+      </div>
+
       {/* Decorative elements */}
       <span className="decoration decoration-one" aria-hidden="true">
         ✦
@@ -130,13 +168,22 @@ function Home() {
               </p>
             </header>
 
-            {/* Envelope (display only; the letter lives in the modal) */}
+            {/* Envelope (the letter itself lives in the modal) */}
             <div className={`envelope-scene ${isOpen ? "opened" : ""}`}>
               <div className="envelope">
                 <div className="envelope-back" />
                 <div className="envelope-paper" aria-hidden="true" />
                 <div className="envelope-front" />
                 <div className="envelope-flap" />
+
+                {/* Stationery details on the front of the envelope */}
+                <span className="envelope-address" aria-hidden="true">
+                  For Robin
+                </span>
+                <div className="postmark" aria-hidden="true" />
+                <div className="postage-stamp" aria-hidden="true">
+                  <span>♡</span>
+                </div>
 
                 <div className="wax-seal" aria-hidden="true">
                   ♡
@@ -146,7 +193,7 @@ function Home() {
                   type="button"
                   className="envelope-open-trigger"
                   onClick={openEnvelope}
-                  aria-label="Open envelope"
+                  aria-label="Open envelope and write a birthday wish"
                   disabled={isOpen}
                 />
 
@@ -164,15 +211,6 @@ function Home() {
             </div>
 
             <div className="action-stack">
-              <button
-                type="button"
-                className="open-envelope-button"
-                onClick={openEnvelope}
-                disabled={isOpen}
-              >
-                OPEN THE LETTER
-              </button>
-
               <p className="instruction">
                 CLICK THE ENVELOPE TO LEAVE A BIRTHDAY WISH
               </p>
@@ -182,6 +220,23 @@ function Home() {
           </>
         ) : (
           <div className="thank-you-screen">
+            {/* One-time confetti shower */}
+            <div className="confetti" aria-hidden="true">
+              {CONFETTI.map((piece, i) => (
+                <span
+                  key={i}
+                  className={piece.heart ? "confetti-heart" : undefined}
+                  style={{
+                    left: `${piece.left}%`,
+                    animationDelay: `${piece.delay}s`,
+                    "--drift": `${piece.drift}px`,
+                  }}
+                >
+                  {piece.heart ? "♡" : ""}
+                </span>
+              ))}
+            </div>
+
             <div className="thank-you-icon">♡</div>
 
             <p className="eyebrow">MESSAGE DELIVERED</p>
@@ -235,6 +290,10 @@ function Home() {
             <h2 id="letter-title" className="letter-heading">
               A Little Note for Robin
             </h2>
+
+            <div className="letter-divider" aria-hidden="true">
+              <span>✦</span>
+            </div>
 
             <p className="letter-intro">
               Birthdays become more special with the people who make life

@@ -202,12 +202,26 @@ function Dashboard() {
     ? messages.find((m) => getId(m) === activeId)
     : null;
 
+  // Short status line under the "Birthday Messages" heading
+  let statusNote = "";
+  if (!loading && !error) {
+    if (unreadCount > 0) {
+      statusNote = `${unreadCount} unopened ${
+        unreadCount === 1 ? "letter" : "letters"
+      }`;
+    } else if (inbox.length > 0) {
+      statusNote = "You've opened every letter ♡";
+    }
+  }
+
   return (
     <main className="robin-dashboard">
       <div className="dashboard-inner">
         <header className="dashboard-header">
           <div className="dashboard-topbar">
-            <p className="dashboard-eyebrow">A LITTLE SOMETHING FOR YOU</p>
+            <span className="brand-mark" aria-hidden="true">
+              ♡
+            </span>
 
             <button
               type="button"
@@ -218,34 +232,37 @@ function Dashboard() {
             </button>
           </div>
 
-          <h1>Happy Birthday, Robin ♡</h1>
-          <p className="dashboard-subtitle">
-            Here's all the love people have sent your way.
-          </p>
-        </header>
-
-        <section className="message-summary" aria-label="Message count">
-          <div className="summary-text">
-            <p className="summary-label">YOUR BIRTHDAY WISHES</p>
-            <p className="summary-count">
-              <strong>{inbox.length}</strong>
-              <span>
-                {inbox.length === 1 ? "message received" : "messages received"}
-                {unreadCount > 0 && ` · ${unreadCount} unopened`}
-              </span>
+          <div className="dashboard-hero">
+            <h1>Happy Birthday, Robin ♡</h1>
+            <p className="dashboard-subtitle">
+              Here's all the love people have sent your way.
             </p>
-          </div>
 
-          <span className="summary-heart" aria-hidden="true">
-            ♡
-          </span>
-        </section>
+            {/* Hearts that float up once when the page loads */}
+            <div className="hero-burst" aria-hidden="true">
+              <span>♡</span>
+              <span>✦</span>
+              <span>♡</span>
+              <span>✧</span>
+              <span>♡</span>
+            </div>
+          </div>
+        </header>
 
         <section className="messages-section">
           <div className="messages-heading">
-            <div>
-              <p className="dashboard-eyebrow">FROM YOUR PEOPLE</p>
+            <div className="messages-title">
               <h2>Birthday Messages</h2>
+              {statusNote && (
+                <p
+                  className={`messages-note ${unreadCount > 0 ? "has-new" : ""}`}
+                >
+                  {unreadCount > 0 && (
+                    <span className="note-dot" aria-hidden="true" />
+                  )}
+                  {statusNote}
+                </p>
+              )}
             </div>
 
             {!loading && !error && (
@@ -381,6 +398,9 @@ function Dashboard() {
         </section>
 
         <footer className="dashboard-footer">
+          <span className="footer-ornament" aria-hidden="true">
+            ✦
+          </span>
           Made with love, just for you ♡
         </footer>
       </div>

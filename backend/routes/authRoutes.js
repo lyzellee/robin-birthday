@@ -6,6 +6,14 @@ import protect from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+const cookieOptions = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  path: "/",
+  maxAge: 24 * 60 * 60 * 1000,
+};
+
 router.post("/login", async (req, res) => {
   try {
     const { username, password } = req.body;
@@ -39,20 +47,16 @@ router.post("/login", async (req, res) => {
       { expiresIn: "1d" }
     );
 
-    res.cookie("robinToken", token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      maxAge: 24 * 60 * 60 * 1000,
-    });
+    res.cookie("robinToken", token, cookieOptions);
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "Login successful!",
     });
   } catch (error) {
     console.error("Login error:", error);
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
       message: "Unable to log in.",
     });
@@ -64,16 +68,17 @@ router.post("/logout", (req, res) => {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+    path: "/",
   });
 
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     message: "Logged out successfully.",
   });
 });
 
 router.get("/check", protect, (req, res) => {
-  res.status(200).json({
+  return res.status(200).json({
     success: true,
     authenticated: true,
   });

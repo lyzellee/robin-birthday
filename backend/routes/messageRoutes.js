@@ -6,6 +6,9 @@ import protect from "../middleware/authMiddleware.js";
 
 const router = express.Router();
 
+const MAX_NAME_LENGTH = 60;
+const MAX_MESSAGE_LENGTH = 10000;
+
 // Limits only the public "send a wish" route, not Robin's dashboard
 const sendLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
@@ -58,7 +61,10 @@ router.post("/", sendLimiter, async (req, res) => {
       });
     }
 
-    if (name.trim().length > 60 || message.trim().length > 1000) {
+    if (
+      name.trim().length > MAX_NAME_LENGTH ||
+      message.trim().length > MAX_MESSAGE_LENGTH
+    ) {
       return res.status(400).json({
         success: false,
         message: "Your name or message is too long.",
